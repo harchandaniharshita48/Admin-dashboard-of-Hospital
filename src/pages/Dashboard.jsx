@@ -54,7 +54,7 @@ function Dashboard() {
               <Line
                 type="monotone"
                 dataKey="appointments"
-                stroke="#2563eb"
+                stroke="#961010"
                 strokeWidth={3}
               />
 

@@ -65,7 +65,7 @@ function Sidebar({ onLogout })  {
       </nav>
 
       <div className="logout">
-  <button className="menu-item logout-button" onClick={onLogout}>
+  <button onClick={onLogout} className="menu-item logout-button">
     <LogOut size={20} />
     <span>Logout</span>
   </button>

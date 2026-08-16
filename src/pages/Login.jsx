@@ -4,21 +4,26 @@ import { HeartPulse, UserRound, Stethoscope, Users } from "lucide-react";
 function Login({ onLogin }) {
 
   const [name, setName] = useState("");
-  const [role, setRole] = useState("Administrator");
+  const [role, setRole] = useState("");
 
   const handleLogin = (e) => {
-    e.preventDefault();
+  e.preventDefault();
 
-    if (!name.trim()) {
-      alert("Please enter your name");
-      return;
-    }
+  if (!name.trim()) {
+    alert("Please enter your name");
+    return;
+  }
 
-    onLogin({
-      name: name.trim(),
-      role: role
-    });
-  };
+  if (!role) {
+    alert("Please select who you are");
+    return;
+  }
+
+  onLogin({
+    name: name.trim(),
+    role: role
+  });
+};
 
   return (
     <div className="login-page">

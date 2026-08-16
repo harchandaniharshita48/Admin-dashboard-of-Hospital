@@ -1,11 +1,16 @@
+import { useState } from "react";
 import {
   Search,
   Plus,
   MoreVertical,
   Users,
+  X,
+  Eye,
+  Pencil,
+  Trash2,
 } from "lucide-react";
 
-const patients = [
+const initialPatients = [
   {
     id: "PT-1001",
     name: "Aarav Sharma",
@@ -63,6 +68,78 @@ const patients = [
 ];
 
 function Patients() {
+  const [patients, setPatients] = useState(initialPatients);
+
+  const [showForm, setShowForm] = useState(false);
+  const [openMenu, setOpenMenu] = useState(null);
+
+  const [newPatient, setNewPatient] = useState({
+    name: "",
+    age: "",
+    gender: "",
+    department: "",
+    doctor: "",
+    status: "Outpatient",
+  });
+
+  const handleChange = (e) => {
+    setNewPatient({
+      ...newPatient,
+      [e.target.name]: e.target.value,
+    });
+  };
+
+  const handleAddPatient = (e) => {
+    e.preventDefault();
+
+    if (
+      !newPatient.name ||
+      !newPatient.age ||
+      !newPatient.gender ||
+      !newPatient.department ||
+      !newPatient.doctor
+    ) {
+      alert("Please fill all the fields");
+      return;
+    }
+
+    const newId = `PT-${1001 + patients.length}`;
+
+    const patient = {
+      id: newId,
+      name: newPatient.name,
+      age: Number(newPatient.age),
+      gender: newPatient.gender,
+      department: newPatient.department,
+      doctor: newPatient.doctor,
+      status: newPatient.status,
+    };
+
+    setPatients([...patients, patient]);
+
+    setNewPatient({
+      name: "",
+      age: "",
+      gender: "",
+      department: "",
+      doctor: "",
+      status: "Outpatient",
+    });
+
+    setShowForm(false);
+  };
+
+  const handleDelete = (id) => {
+    const confirmDelete = window.confirm(
+      "Are you sure you want to delete this patient?"
+    );
+
+    if (confirmDelete) {
+      setPatients(patients.filter((patient) => patient.id !== id));
+      setOpenMenu(null);
+    }
+  };
+
   return (
     <div className="page-content">
 
@@ -77,12 +154,156 @@ function Patients() {
           </p>
         </div>
 
-        <button className="primary-button">
+        <button
+          className="primary-button"
+          onClick={() => setShowForm(true)}
+        >
           <Plus size={18} />
           Add Patient
         </button>
 
       </div>
+
+
+      {/* ADD PATIENT FORM */}
+
+      {showForm && (
+        <div className="form-card">
+
+          <div className="form-header">
+
+            <h2>Add New Patient</h2>
+
+            <button
+              className="close-button"
+              onClick={() => setShowForm(false)}
+            >
+              <X size={20} />
+            </button>
+
+          </div>
+
+
+          <form
+            onSubmit={handleAddPatient}
+            className="add-form"
+          >
+
+            <div className="form-group">
+              <label>Patient Name</label>
+
+              <input
+                type="text"
+                name="name"
+                placeholder="Enter patient name"
+                value={newPatient.name}
+                onChange={handleChange}
+              />
+            </div>
+
+
+            <div className="form-group">
+              <label>Age</label>
+
+              <input
+                type="number"
+                name="age"
+                placeholder="Enter age"
+                value={newPatient.age}
+                onChange={handleChange}
+              />
+            </div>
+
+
+            <div className="form-group">
+              <label>Gender</label>
+
+              <select
+                name="gender"
+                value={newPatient.gender}
+                onChange={handleChange}
+              >
+                <option value="">Select Gender</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+
+
+            <div className="form-group">
+              <label>Department</label>
+
+              <select
+                name="department"
+                value={newPatient.department}
+                onChange={handleChange}
+              >
+                <option value="">Select Department</option>
+                <option value="Cardiology">Cardiology</option>
+                <option value="Neurology">Neurology</option>
+                <option value="Pediatrics">Pediatrics</option>
+                <option value="Orthopedics">Orthopedics</option>
+                <option value="Dermatology">Dermatology</option>
+              </select>
+            </div>
+
+
+            <div className="form-group">
+              <label>Doctor</label>
+
+              <select
+                name="doctor"
+                value={newPatient.doctor}
+                onChange={handleChange}
+              >
+                <option value="">Select Doctor</option>
+                <option value="Dr. Sarah Wilson">
+                  Dr. Sarah Wilson
+                </option>
+                <option value="Dr. Michael Brown">
+                  Dr. Michael Brown
+                </option>
+                <option value="Dr. Emily Davis">
+                  Dr. Emily Davis
+                </option>
+                <option value="Dr. James Anderson">
+                  Dr. James Anderson
+                </option>
+                <option value="Dr. Olivia Martinez">
+                  Dr. Olivia Martinez
+                </option>
+              </select>
+            </div>
+
+
+            <div className="form-group">
+              <label>Status</label>
+
+              <select
+                name="status"
+                value={newPatient.status}
+                onChange={handleChange}
+              >
+                <option value="Outpatient">Outpatient</option>
+                <option value="Admitted">Admitted</option>
+                <option value="Discharged">Discharged</option>
+              </select>
+            </div>
+
+
+            <button
+              type="submit"
+              className="primary-button"
+            >
+              <Plus size={18} />
+              Add Patient
+            </button>
+
+          </form>
+
+        </div>
+      )}
 
 
       {/* Statistics */}
@@ -94,7 +315,7 @@ function Patients() {
 
           <div>
             <span>Total Patients</span>
-            <strong>1,248</strong>
+            <strong>{patients.length}</strong>
           </div>
         </div>
 
@@ -104,7 +325,7 @@ function Patients() {
 
           <div>
             <span>New Patients</span>
-            <strong>124</strong>
+            <strong>{patients.length}</strong>
           </div>
         </div>
 
@@ -114,7 +335,16 @@ function Patients() {
 
           <div>
             <span>Admitted</span>
-            <strong>186</strong>
+
+            <strong>
+              {
+                patients.filter(
+                  (patient) =>
+                    patient.status === "Admitted"
+                ).length
+              }
+            </strong>
+
           </div>
         </div>
 
@@ -124,7 +354,16 @@ function Patients() {
 
           <div>
             <span>Discharged</span>
-            <strong>92</strong>
+
+            <strong>
+              {
+                patients.filter(
+                  (patient) =>
+                    patient.status === "Discharged"
+                ).length
+              }
+            </strong>
+
           </div>
         </div>
 
@@ -202,29 +441,15 @@ function Patients() {
                 </td>
 
 
-                <td>
-                  {patient.id}
-                </td>
+                <td>{patient.id}</td>
 
+                <td>{patient.age}</td>
 
-                <td>
-                  {patient.age}
-                </td>
+                <td>{patient.gender}</td>
 
+                <td>{patient.department}</td>
 
-                <td>
-                  {patient.gender}
-                </td>
-
-
-                <td>
-                  {patient.department}
-                </td>
-
-
-                <td>
-                  {patient.doctor}
-                </td>
+                <td>{patient.doctor}</td>
 
 
                 <td>
@@ -242,11 +467,49 @@ function Patients() {
                 </td>
 
 
-                <td>
+                <td className="action-cell">
 
-                  <button className="action-button">
+                  <button
+                    className="action-button"
+                    onClick={() =>
+                      setOpenMenu(
+                        openMenu === patient.id
+                          ? null
+                          : patient.id
+                      )
+                    }
+                  >
                     <MoreVertical size={18} />
                   </button>
+
+
+                  {openMenu === patient.id && (
+
+                    <div className="action-menu">
+
+                      <button>
+                        <Eye size={16} />
+                        View
+                      </button>
+
+                      <button>
+                        <Pencil size={16} />
+                        Edit
+                      </button>
+
+                      <button
+                        className="delete-action"
+                        onClick={() =>
+                          handleDelete(patient.id)
+                        }
+                      >
+                        <Trash2 size={16} />
+                        Delete
+                      </button>
+
+                    </div>
+
+                  )}
 
                 </td>
 
